@@ -193,12 +193,14 @@ export const shouldRenderInviteButton = (state: IReduxState) => {
  * {@code getState} function to be used to retrieve the state features/base/participants.
  * @returns {Array<string>}
  */
-export function getSortedParticipantIds(stateful: IStateful) {
+export function getSortedParticipantIds(stateful: IStateful): Array<string> {
     const id = getLocalParticipant(stateful)?.id;
-    const remoteParticipants = getRemoteParticipantsSorted(stateful);
+    const remoteParticipants = (getRemoteParticipantsSorted(stateful) || []).filter(Boolean);
     const reorderedParticipants = new Set(remoteParticipants);
-    const raisedHandParticipants = getRaiseHandsQueue(stateful).map(({ id: particId }) => particId);
-    const remoteRaisedHandParticipants = new Set(raisedHandParticipants || []);
+    const raisedHandParticipants = (getRaiseHandsQueue(stateful) || [])
+        .map(({ id: particId }) => particId)
+        .filter(Boolean);
+    const remoteRaisedHandParticipants = new Set(raisedHandParticipants);
     const dominantSpeaker = getDominantSpeakerParticipant(stateful);
 
     for (const participant of remoteRaisedHandParticipants.keys()) {
@@ -210,7 +212,11 @@ export function getSortedParticipantIds(stateful: IStateful) {
 
     const dominant = [];
     const dominantId = dominantSpeaker?.id;
-    const local = remoteRaisedHandParticipants.has(id ?? '') ? [] : [ id ];
+    const local = id && !remoteRaisedHandParticipants.has(id) ? [ id ] : [];
+
+    if (id) {
+        reorderedParticipants.delete(id);
+    }
 
     // In case dominat speaker has raised hand, keep the order in the raised hand queue.
     // In case they don't have raised hand, goes first in the participants list.
