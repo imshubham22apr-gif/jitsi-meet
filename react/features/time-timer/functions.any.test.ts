@@ -274,6 +274,77 @@ describe('Time Timer Functions Unit Tests', () => {
                 startTimeUnix: startMs
             });
         });
+
+        it('returns undefined when endDate is Infinity', () => {
+            expect(computeCalendarTimerDuration({
+                startDate: 1700000000000,
+                endDate: Infinity
+            })).toBeUndefined();
+        });
+
+        it('returns undefined when startDate is Infinity', () => {
+            expect(computeCalendarTimerDuration({
+                startDate: Infinity,
+                endDate: 1700003600000
+            })).toBeUndefined();
+        });
+
+        it('returns undefined when startDate is -Infinity', () => {
+            expect(computeCalendarTimerDuration({
+                startDate: -Infinity,
+                endDate: 1700003600000
+            })).toBeUndefined();
+        });
+
+        it('returns undefined when endDate is -Infinity', () => {
+            expect(computeCalendarTimerDuration({
+                startDate: 1700000000000,
+                endDate: -Infinity
+            })).toBeUndefined();
+        });
+
+        it('returns undefined when startDate is NaN', () => {
+            expect(computeCalendarTimerDuration({
+                startDate: NaN,
+                endDate: 1700003600000
+            })).toBeUndefined();
+        });
+
+        it('returns undefined when endDate is NaN', () => {
+            expect(computeCalendarTimerDuration({
+                startDate: 1700000000000,
+                endDate: NaN
+            })).toBeUndefined();
+        });
+
+        it('returns undefined when both timestamps are non-finite', () => {
+            expect(computeCalendarTimerDuration({
+                startDate: -Infinity,
+                endDate: Infinity
+            })).toBeUndefined();
+            expect(computeCalendarTimerDuration({
+                startDate: NaN,
+                endDate: NaN
+            })).toBeUndefined();
+        });
+
+        it('returns undefined when mixed ISO string and non-finite timestamp', () => {
+            expect(computeCalendarTimerDuration({
+                startDate: '2024-01-01T10:00:00Z',
+                endDate: Infinity
+            })).toBeUndefined();
+            expect(computeCalendarTimerDuration({
+                startDate: -Infinity,
+                endDate: '2024-01-01T11:00:00Z'
+            })).toBeUndefined();
+        });
+
+        it('returns undefined when calculated duration overflows to Infinity', () => {
+            expect(computeCalendarTimerDuration({
+                startDate: -Number.MAX_VALUE,
+                endDate: Number.MAX_VALUE
+            })).toBeUndefined();
+        });
     });
 
     describe('isTimeTimerEnabled', () => {

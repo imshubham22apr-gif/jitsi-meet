@@ -78,9 +78,10 @@ export function getTimerVisualState(state: ITimeTimerState): ITimerVisualState {
 /**
  * Computes the {@code setCalendarTimerDuration} arguments for a calendar
  * event the user is about to join, or {@code undefined} when the event has
- * no parseable start/end (so the caller should clear any stale duration
- * instead). Shared by web's and native's calendar list `_onPress`, so both
- * platforms record the same duration/start-time the same way.
+ * no parseable, finite start/end or finite duration (so the caller should
+ * clear any stale duration instead). Shared by web's and native's calendar
+ * list `_onPress`, so both platforms record the same duration/start-time
+ * the same way.
  *
  * @param {ICalendarTimerEvent} [event] - The calendar event being joined.
  * @returns {{ durationSeconds: number, startTimeUnix: number }|undefined}
@@ -93,14 +94,20 @@ export function computeCalendarTimerDuration(event?: ICalendarTimerEvent) {
         ? event.endDate
         : Date.parse(event?.endDate ?? '');
 
-    if (!isNaN(startUnix) && !isNaN(endUnix) && endUnix > startUnix) {
-        return {
-            durationSeconds: Math.round((endUnix - startUnix) / 1000),
-            startTimeUnix: startUnix
-        };
+    if (!Number.isFinite(startUnix) || !Number.isFinite(endUnix) || endUnix <= startUnix) {
+        return undefined;
     }
 
-    return undefined;
+    const durationSeconds = Math.round((endUnix - startUnix) / 1000);
+
+    if (!Number.isFinite(durationSeconds)) {
+        return undefined;
+    }
+
+    return {
+        durationSeconds,
+        startTimeUnix: startUnix
+    };
 }
 
 /**
