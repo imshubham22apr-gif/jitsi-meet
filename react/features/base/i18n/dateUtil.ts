@@ -1,11 +1,9 @@
 import dayjs from 'dayjs';
-import durationPlugin from 'dayjs/plugin/duration';
 import localizedFormatPlugin from 'dayjs/plugin/localizedFormat';
 import relativeTimePlugin from 'dayjs/plugin/relativeTime';
 
 import i18next from './i18next';
 
-dayjs.extend(durationPlugin);
 dayjs.extend(relativeTimePlugin);
 dayjs.extend(localizedFormatPlugin);
 
@@ -103,12 +101,16 @@ export function getLocalizedDateFormatter(dateOrTimeStamp: Date | number) {
 export function getLocalizedDurationFormatter(duration: number) {
     // Format duration with increasing precision by length: MM:SS under an hour,
     // H:MM:SS from one hour up, and Dd HH:MM:SS once the duration reaches a day.
+    // Decompose directly from elapsed milliseconds because Day.js durations
+    // extract approximate months (~30.42 days) before calculating hours().
 
-    const d = dayjs.duration(duration);
-    const totalDays = Math.floor(d.asDays());
-    const hours = d.hours();
-    const minutes = d.minutes();
-    const seconds = d.seconds();
+    const totalSeconds = Number.isFinite(duration) && duration > 0 ? Math.floor(duration / 1000) : 0;
+    const seconds = totalSeconds % 60;
+    const totalMinutes = Math.floor(totalSeconds / 60);
+    const minutes = totalMinutes % 60;
+    const totalHours = Math.floor(totalMinutes / 60);
+    const hours = totalHours % 24;
+    const totalDays = Math.floor(totalHours / 24);
 
     const pad = (n: number) => String(n).padStart(2, '0');
 
